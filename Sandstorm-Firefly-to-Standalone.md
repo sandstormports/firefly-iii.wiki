@@ -26,7 +26,9 @@ chown -R 1000:1000 data
 mv data /
 
 cd /
-
+```
+## 3) Start MySQL 5.5 in Docker and create database dump
+```
 docker run -v "/data/lib/mysql":/var/lib/mysql --user 1000:1000 --name my -e MYSQL_ROOT_PASSWORD=firefly -d mysql:5.5
 
 docker exec -it my bash
@@ -36,13 +38,17 @@ cd /tmp
 mysqldump -ufirefly -pfirefly firefly > firefly.sql
 
 exit
-
+```
+## 4) Copy files from inside of Docker to outside
+```
 docker cp my:/tmp/firefly.sql .
 
 chown user:user firefly.sql
 
 mv firefly.sql /home/user/Downloads/
-
+```
+## 5) Cleanup
+```
 docker stop my
 
 docker rm my
