@@ -1,23 +1,51 @@
-In progress, not finished.
+Tested on Ubuntu 19.10
 
-## 1) Install MySQL, stop it, rename directory
+## Install Docker, zip, unzip
 ```
 sudo su
-apt-get install mysql-server zip unzip
-systemctl stop mysql
-cd /var/lib
-mv mysql old-mysql
+
+snap install docker
+
+apt-get install zip unzip
 ```
 ## 2) Copy Sandstorm Firefly files
+
+- firefly.zip is Firefly grain you downloaded with arrow down button at Sandstorm
+- /home/user is your user directory, could be different
+- /data is where firefly files are copied, and used inside Docker MySQL 5.5.
+  You could rename it to some other name, if you have something else at that directory.
+- firefly.sql is MySQL dump of the Firefly database
+
 ```
 cd /home/user/Downloads
-unzip firefly.zip
-cp -pR data/lib/mysql /var/lib/
-cd /var/lib
-chown mysql:mysql mysql
-```
-Try to install some firefly compatible mysql version. Currently this does not work.
-```
-docker run -v "/data/lib/mysql":/var/lib/mysql --user 1000:1000 --name my -e MYSQL_ROOT_PASSWORD=secret -d mysql:5.7
-```
 
+unzip firefly.zip
+
+chown -R 1000:1000 data
+
+mv data /
+
+cd /
+
+docker run -v "/data/lib/mysql":/var/lib/mysql --user 1000:1000 --name my -e MYSQL_ROOT_PASSWORD=firefly -d mysql:5.5
+
+docker exec -it my bash
+
+cd /tmp
+
+mysqldump -ufirefly -pfirefly firefly > firefly.sql
+
+exit
+
+docker cp my:/tmp/firefly.sql .
+
+chown user:user firefly.sql
+
+mv firefly.sql /home/user/Downloads/
+
+docker stop my
+
+docker rm my
+
+rm -rf data
+```
