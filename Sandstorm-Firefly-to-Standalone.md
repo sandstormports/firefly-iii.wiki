@@ -1,6 +1,6 @@
 Tested on Ubuntu 19.10
 
-## Install Docker, zip, unzip
+## 1) Install Docker, zip, unzip
 ```
 sudo su
 
